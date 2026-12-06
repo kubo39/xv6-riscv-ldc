@@ -36,3 +36,7 @@ QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nogr
 
 qemu: $K/kernel
 	$(QEMU) $(QEMUOPTS)
+
+.PHONY: clean
+clean:
+	rm -f */*.o $K/kernel

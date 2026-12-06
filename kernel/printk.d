@@ -6,6 +6,9 @@ module kernel.printk;
 import ldc.llvmasm : __asm;
 
 import kernel.console;
+import kernel.spinlock;
+
+__gshared SpinLock prLock = SpinLock("pr");
 
 void putchar(char c)
 {
@@ -64,6 +67,8 @@ void printk(string fmt, Args...)(Args args)
     static assert(countArgs(segs) == Args.length,
         "printf: argument count mismatch: \"" ~ fmt ~ "\"");
 
+    prLock.acquire();
+
     static foreach (seg; segs)
     {
         static if (seg.kind == Seg.Kind.literal)
@@ -71,6 +76,8 @@ void printk(string fmt, Args...)(Args args)
         else
             putArg!(seg.kind, fmt)(args[seg.arg]);
     }
+
+    prLock.release();
 }
 
 void panic(string s)()

@@ -25,6 +25,7 @@ extern(C) void kmain()
     else
     {
         while (!started.atomicLoad!(MemoryOrder.acq)) {}
+        kernel.printk.printk!"hart %d starting\n"(readTp());
     }
     while (true)
     {
