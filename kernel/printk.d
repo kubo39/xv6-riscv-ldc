@@ -8,6 +8,9 @@ import ldc.llvmasm : __asm;
 import kernel.console;
 import kernel.spinlock;
 
+extern(C) __gshared bool panicking = false; // printing a panic message
+extern(C) __gshared bool panicked = false;  // spinning forever at end of a panic
+
 __gshared SpinLock prLock = SpinLock("pr");
 
 void putchar(char c)
@@ -67,7 +70,8 @@ void printk(string fmt, Args...)(Args args)
     static assert(countArgs(segs) == Args.length,
         "printf: argument count mismatch: \"" ~ fmt ~ "\"");
 
-    prLock.acquire();
+    if (!panicking)
+        prLock.acquire();
 
     static foreach (seg; segs)
     {
@@ -77,12 +81,15 @@ void printk(string fmt, Args...)(Args args)
             putArg!(seg.kind, fmt)(args[seg.arg]);
     }
 
-    prLock.release();
+    if (!panicking)
+        prLock.release();
 }
 
-void panic(string s)()
+noreturn panic(string s)()
 {
+    panicking = true;
     printk!"panic: %s\n"(s);
+    panicked = true; // freeze uart output from other CPUs
     while (true)
     {
         __asm("wfi", "");

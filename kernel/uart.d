@@ -21,6 +21,9 @@ enum ulong LCR             = 3; // line control register
 enum ubyte LCR_EIGHT_BITS  = 3 << 0;
 enum ubyte LCR_BAUD_LATCH  = 1 << 7; // special mode to set baud rate
 
+extern extern(C) __gshared bool panicking;
+extern extern(C) __gshared bool panicked;
+
 void init()
 {
     // disable interrupts.
@@ -52,5 +55,7 @@ void init()
 // output register to be empty.
 void uartputcSync(char c)
 {
+    if (panicked)
+        while (true) {}
     volatileStore(cast(ubyte*) (UART0 + THR), cast(ubyte) c);
 }
