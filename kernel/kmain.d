@@ -4,6 +4,8 @@ import core.atomic;
 
 import ldc.llvmasm : __asm;
 
+import kernel.console;
+import kernel.printk;
 import kernel.riscv;
 
 shared bool started = false;
@@ -12,6 +14,10 @@ extern(C) void kmain()
 {
     if (readTp() == 0)
     {
+        kernel.console.init();
+        kernel.printk.printk!("\n");
+        kernel.printk.printk!("xv6 kernel is booting\n");
+        kernel.printk.printk!("\n");
         started.atomicStore!(MemoryOrder.rel)(true);
     }
     else
