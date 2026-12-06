@@ -1,3 +1,9 @@
+import ldc.llvmasm : __asm;
+
+import kernel.riscv;
+
+extern(C) void kmain();
+
 enum NCPU = 3;
 
 // entry.S needs one stack per CPU.
@@ -6,8 +12,37 @@ extern(C) __gshared ubyte[4096 * NCPU] stack0;
 // entry.S jumps here in machine mode on stack0.
 extern(C) void start()
 {
-    while (true)
-    {
-    }
+    // set M Previous Privilege mode to Supervisor, for mret.
+    auto x = readCsr!"mstatus";
+    x &= ~MSTATUS_MPP_MASK;
+    x |= MSTATUS_MPP_S;
+    writeCsr!"mstatus"(x);
+
+    // set M Exception Program Counter to kmain, for mret.
+    // requires --code-model=medium.
+    writeCsr!"mepc"(cast(ulong) &kmain);
+
+    // disable paging for now.
+    writeCsr!"satp"(0);
+
+    // delegate all interrupts and exceptions to supervisor mode.
+    writeCsr!"medeleg"(0xffff);
+    writeCsr!"mideleg"(0xffff);
+    writeCsr!"sie"(readCsr!"sie" | SIE_SEIE | SIE_STIE);
+
+    // configure Physical Memory Protection to give supervisor mode
+    // access to all of physical memory.
+    writeCsr!"pmpaddr0"(0x3fffffffffffffUL);
+    writeCsr!"pmpcfg0"(0xf);
+
+    // enable hardware updates of page table A and D bits
+    writeCsr!"menvcfg"(readCsr!"menvcfg" | MENVCFG_ADUE);
+
+    // keep each CPU's hartid in its tp register, for cpuid().
+    const id = readCsr!"mhartid";
+    writeTp(id);
+
+    // switch to supervisor mode and jump to kmain().
+    __asm("mret", "");
 }
 
