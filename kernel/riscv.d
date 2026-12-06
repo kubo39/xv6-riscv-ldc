@@ -39,3 +39,10 @@ void writeTp(ulong x)
 {
     __asm("mv tp, $0", "r", x);
 }
+
+enum PGSIZE = 4096; // bytes per page
+
+ulong PGROUNDUP(ulong sz)
+{
+    return (sz + PGSIZE - 1) & ~(PGSIZE - 1);
+}

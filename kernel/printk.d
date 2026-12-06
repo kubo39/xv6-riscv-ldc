@@ -3,6 +3,8 @@
 //
 module kernel.printk;
 
+import ldc.llvmasm : __asm;
+
 import kernel.console;
 
 void putchar(char c)
@@ -68,6 +70,15 @@ void printk(string fmt, Args...)(Args args)
             putStr(seg.lit);
         else
             putArg!(seg.kind, fmt)(args[seg.arg]);
+    }
+}
+
+void panic(string s)()
+{
+    printk!"panic: %s\n"(s);
+    while (true)
+    {
+        __asm("wfi", "");
     }
 }
 

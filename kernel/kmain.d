@@ -5,6 +5,7 @@ import core.atomic;
 import ldc.llvmasm : __asm;
 
 import kernel.console;
+import kernel.kalloc;
 import kernel.printk;
 import kernel.riscv;
 
@@ -18,6 +19,7 @@ extern(C) void kmain()
         kernel.printk.printk!("\n");
         kernel.printk.printk!("xv6 kernel is booting\n");
         kernel.printk.printk!("\n");
+        kernel.kalloc.init(); // physical page allocator
         started.atomicStore!(MemoryOrder.rel)(true);
     }
     else
