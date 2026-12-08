@@ -8,8 +8,8 @@ import kernel.printk : panic;
 import kernel.riscv;
 import kernel.string : memset;
 
-extern extern(C) ubyte[0] end; // first address after kernel.
-                               // defined by kernel.ld.
+extern __gshared extern(C) ubyte[0] end; // first address after kernel.
+                                         // defined by kernel.ld.
 
 __gshared PageAllocator pageAllocator;
 
@@ -42,8 +42,8 @@ struct PageAllocator
         FreePage* p = head;
         if (p is null)
             return null;
-        memset(p, 5 , PGSIZE); // fill with junk
         head = p.next;
+        memset(p, 5 , PGSIZE); // fill with junk
         return p;
     }
 

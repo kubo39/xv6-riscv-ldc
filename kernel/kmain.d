@@ -8,6 +8,7 @@ import kernel.console;
 import kernel.kalloc;
 import kernel.printk;
 import kernel.riscv;
+import kernel.vm;
 
 shared bool started = false;
 
@@ -20,6 +21,7 @@ extern(C) void kmain()
         kernel.printk.printk!("xv6 kernel is booting\n");
         kernel.printk.printk!("\n");
         kernel.kalloc.init(); // physical page allocator
+        kernel.vm.init();     // create kernel page table
         started.atomicStore!(MemoryOrder.rel)(true);
     }
     else

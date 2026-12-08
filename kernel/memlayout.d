@@ -19,10 +19,17 @@
 module kernel.memlayout;
 
 // qemu puts UART registers here in physical memory.
-enum UART0 = 0x10000000L;
+enum ulong UART0 = 0x10000000L;
+
+// virtio mmio interface
+enum ulong VIRTIO0 = 0x10001000;
+enum ulong VIRTIO0_IRQ = 1;
+
+// qemu puts platform-level interrupt controller (PLIC) here.
+enum ulong PLIC = 0x0c000000L;
 
 // the kernel expects there to be RAM
 // for use by the kernel and user pages
 // from physical address 0x80000000 to PHYSTOP.
-enum KERNBASE = 0x80000000L;
-enum PHYSTOP  = KERNBASE + 128 * 1024 * 1024;
+enum ulong KERNBASE = 0x80000000L;
+enum ulong PHYSTOP  = KERNBASE + 128 * 1024 * 1024;

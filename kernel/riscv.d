@@ -2,6 +2,7 @@ module kernel.riscv;
 
 import ldc.llvmasm : __asm;
 
+import kernel.types;
 
 ulong readCsr(string reg)()
 {
@@ -40,9 +41,47 @@ void writeTp(ulong x)
     __asm("mv tp, $0", "r", x);
 }
 
-enum PGSIZE = 4096; // bytes per page
+alias PageTable = ulong*; // 512 PTEs
+
+enum PGSIZE  = 4096; // bytes per page
+enum PGSHIFT = 12;   // bits of offset within a page
 
 ulong PGROUNDUP(ulong sz)
 {
     return (sz + PGSIZE - 1) & ~(PGSIZE - 1);
 }
+
+enum PTE_V = 1L << 0; // valid
+enum PTE_R = 1L << 1;
+enum PTE_W = 1L << 2;
+enum PTE_X = 1L << 3;
+enum PTE_U = 1L << 4; // user can access
+
+// shift a physical address to the right place for a PTE.
+ulong PA2PTE(PAddr pa)
+{
+    return (pa >> 12) << 10;
+}
+
+PAddr PTE2PA(ulong pte)
+{
+    return PAddr((pte >> 10) << 12);
+}
+
+// extract the three 9-bit page table indices from a virtual address.
+enum PXMASK = 0x1FF; // 9 bits
+
+ulong PXSHIFT(int level)
+{
+    return PGSHIFT + (9 * level);
+}
+ulong PX(int level, VAddr va)
+{
+    return (va >> cast(int) PXSHIFT(level)) & PXMASK;
+}
+
+// one beyond the highest possible virtual address.
+// MAXVA is actually one bit less than the max allowed by
+// Sv39, to avoid having to sign-extend virtual addresses
+// that have the high bit set.
+enum ulong MAXVA = 1L << (9 + 9 + 9 + 12 - 1);
