@@ -28,6 +28,14 @@ enum SIE_STIE = 1L << 5; // timer
 
 enum MENVCFG_ADUE = 1L << 61;
 
+// use riscv's sv39 page table scheme.
+enum SATP_SV39 = 8L << 60;
+
+ulong makeSatp(void* pagetable)
+{
+    return SATP_SV39 | (cast(ulong) pagetable >> 12);
+}
+
 // read and write tp, the thread pointer, which xv6 uses to hold
 // this core's hartid (core number), the index into cpus[].
 
@@ -40,6 +48,15 @@ void writeTp(ulong x)
 {
     __asm("mv tp, $0", "r", x);
 }
+
+// flush the TLB.
+pragma(inline, true)
+void sfenceVma()
+{
+  // the zero, zero means flush all TLB entries.
+  __asm("sfence.vma zero, zero", "~{memory}");
+}
+
 
 alias PageTable = ulong*; // 512 PTEs
 

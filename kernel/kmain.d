@@ -22,6 +22,7 @@ extern(C) void kmain()
         kernel.printk.printk!("\n");
         kernel.kalloc.init(); // physical page allocator
         kernel.vm.init();     // create kernel page table
+        kernel.vm.initHart(); // turn on paging
         started.atomicStore!(MemoryOrder.rel)(true);
     }
     else

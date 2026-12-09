@@ -105,6 +105,20 @@ void init()
     kernelPageTable = kpgtbl;
 }
 
+// Switch the current CPU's h/w page table register to
+// the kernel's page table, and enable paging.
+void initHart()
+{
+  // wait for any previous writes to the page table memory to finish.
+  sfenceVma();
+
+  writeCsr!"satp"(makeSatp(kernelPageTable));
+
+  // flush stale entries from the TLB.
+  sfenceVma();
+}
+
+
 // add a mapping to the kernel page table.
 // only used when booting.
 // does not flush TLB or enable paging.
