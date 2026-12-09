@@ -28,6 +28,7 @@ enum SIE_STIE = 1L << 5; // timer
 
 // Machine Environment Configuration Register
 
+enum MENVCFG_STCE = 1L << 63;
 enum MENVCFG_ADUE = 1L << 61;
 
 // use riscv's sv39 page table scheme.

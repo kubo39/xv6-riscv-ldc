@@ -38,6 +38,9 @@ extern(C) void start()
     // enable hardware updates of page table A and D bits
     writeCsr!"menvcfg"(readCsr!"menvcfg" | MENVCFG_ADUE);
 
+    // ask for clock interrupts.
+    timerInit();
+
     // keep each CPU's hartid in its tp register, for cpuid().
     const id = readCsr!"mhartid";
     writeTp(id);
@@ -46,3 +49,15 @@ extern(C) void start()
     __asm("mret", "");
 }
 
+// ask each hart to generate timer interrupts.
+void timerInit()
+{
+    // enable the sstc extension (i.e. stimecmp).
+    writeCsr!"menvcfg"(readCsr!"menvcfg" | MENVCFG_STCE);
+
+    // allow supervisor to use stimecmp and time.
+    writeCsr!"mcounteren"(readCsr!"mcounteren" | 2);
+
+    // ask for the very first timer interrupt.
+    writeCsr!"stimecmp"(readCsr!"time" + 1_000_000);
+}
