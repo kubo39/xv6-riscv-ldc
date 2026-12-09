@@ -6,11 +6,13 @@ module kernel.kalloc;
 import kernel.memlayout;
 import kernel.printk : panic;
 import kernel.riscv;
+import kernel.spinlock;
 import kernel.string : memset;
 
 extern __gshared extern(C) ubyte[0] end; // first address after kernel.
                                          // defined by kernel.ld.
 
+__gshared SpinLock kmemLock = SpinLock("kmem");
 __gshared PageAllocator pageAllocator;
 
 struct FreePage
@@ -39,11 +41,13 @@ struct PageAllocator
     // Returns null if the memory cannot be allocated.
     void* alloc()
     {
+        kmemLock.acquire();
         FreePage* p = head;
-        if (p is null)
-            return null;
-        head = p.next;
-        memset(p, 5 , PGSIZE); // fill with junk
+        if (p !is null)
+            head = p.next;
+        kmemLock.release();
+        if (p !is null)
+            memset(p, 5 , PGSIZE); // fill with junk
         return p;
     }
 
@@ -64,8 +68,10 @@ struct PageAllocator
         memset(pa, 1, PGSIZE);
 
         auto page = cast(FreePage*) pa;
+        kmemLock.acquire();
         page.next = head;
         head = page;
+        kmemLock.release();
     }
 
 private:

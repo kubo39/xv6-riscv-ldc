@@ -75,7 +75,7 @@ private:
     }
 
     shared uint locked; // Is the lock held?
-    ulong hartid;
+    ulong hartid = ulong.max;
 
     // For debugging:
     string name; // Name of lock.
