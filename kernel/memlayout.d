@@ -18,6 +18,8 @@
 // PHYSTOP -- end RAM used by the kernel
 module kernel.memlayout;
 
+import kernel.riscv;
+
 // qemu puts UART registers here in physical memory.
 enum ulong UART0 = 0x10000000L;
 
@@ -33,3 +35,14 @@ enum ulong PLIC = 0x0c000000L;
 // from physical address 0x80000000 to PHYSTOP.
 enum ulong KERNBASE = 0x80000000L;
 enum ulong PHYSTOP  = KERNBASE + 128 * 1024 * 1024;
+
+// map the trampoline page to the highest address,
+// in both user and kernel space.
+enum ulong TRAMPOLINE = MAXVA - PGSIZE;
+
+// map kernel stacks beneath the trampoline,
+// each surrounded by invalid guard pages.
+ulong KSTACK(ulong p)
+{
+    return TRAMPOLINE - (p + 1) * 2 * PGSIZE;
+}

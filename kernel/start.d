@@ -1,10 +1,9 @@
 import ldc.llvmasm : __asm;
 
+import kernel.param;
 import kernel.riscv;
 
 extern(C) void kmain();
-
-enum NCPU = 3;
 
 // entry.d needs one stack per CPU.
 extern(C) __gshared align(16) ubyte[4096 * NCPU] stack0;
