@@ -11,6 +11,8 @@ SECTIONS
 
   .text : {
     kernel/entry.o(_entry)
+    . = ALIGN(4);
+    KEEP(*(.text.kernelvec));
     *(.text .text.*)
     . = ALIGN(0x1000);
     _trampoline = .;

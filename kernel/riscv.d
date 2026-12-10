@@ -21,6 +21,10 @@ void writeCsr(string reg)(ulong x)
 enum MSTATUS_MPP_MASK = 3L << 11; // previous mode.
 enum MSTATUS_MPP_S    = 1L << 11;
 
+// Supervisor Status Register, sstatus
+
+enum SSTATUS_SPP = 1L << 8; // Previous mode, 1=Supervisor, 0=User
+
 // Supervisor Interrupt Enable
 
 enum SIE_SEIE = 1L << 9; // external

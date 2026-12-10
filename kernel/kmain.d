@@ -9,6 +9,7 @@ import kernel.kalloc;
 import kernel.printk;
 import kernel.proc;
 import kernel.riscv;
+import kernel.trap;
 import kernel.vm;
 
 shared bool started = false;
@@ -21,10 +22,11 @@ extern(C) void kmain()
         kernel.printk.printk!("\n");
         kernel.printk.printk!("xv6 kernel is booting\n");
         kernel.printk.printk!("\n");
-        kernel.kalloc.init(); // physical page allocator
-        kernel.vm.init();     // create kernel page table
-        kernel.vm.initHart(); // turn on paging
-        kernel.proc.init();   // process table
+        kernel.kalloc.init();   // physical page allocator
+        kernel.vm.init();       // create kernel page table
+        kernel.vm.initHart();   // turn on paging
+        kernel.proc.init();     // process table
+        kernel.trap.initHart(); // install kernel trap vector
         started.atomicStore!(MemoryOrder.rel)(true);
     }
     else
