@@ -16,16 +16,7 @@ enum BACKSPACE = 0x100; // erase the last output character
 //
 void consputc(char c)
 {
-    if (c == BACKSPACE)
-    {
-        uartputcSync('\b');
-        uartputcSync(' ');
-        uartputcSync('\b');
-    }
-    else
-    {
-        uartputcSync(c);
-    }
+    uartputcSync(c);
 }
 
 void init()
