@@ -11,7 +11,7 @@ SECTIONS
 
   .text : {
     kernel/entry.o(_entry)
-    . = ALIGN(4);
+    . = ALIGN(16);
     KEEP(*(.text.kernelvec));
     *(.text .text.*)
     . = ALIGN(0x1000);
