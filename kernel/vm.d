@@ -31,9 +31,6 @@ struct PageTableEntry
     }
 
 private:
-    @disable this(this);
-    @disable ref PageTable opAssign(ref PageTable);
-
     ulong raw;
 }
 static assert(PageTableEntry.sizeof == 8);
