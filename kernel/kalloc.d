@@ -41,13 +41,16 @@ struct PageAllocator
     // Returns null if the memory cannot be allocated.
     void* alloc()
     {
-        kmemLock.acquire();
-        FreePage* p = head;
-        if (p !is null)
+        FreePage* p;
+        {
+            kmemLock.acquire();
+            scope(exit) kmemLock.release();
+            p = head;
+            if (p is null)
+                return null;
             head = p.next;
-        kmemLock.release();
-        if (p !is null)
-            memset(p, 5 , PGSIZE); // fill with junk
+        }
+        memset(p, 5 , PGSIZE); // fill with junk
         return p;
     }
 
@@ -69,9 +72,9 @@ struct PageAllocator
 
         auto page = cast(FreePage*) pa;
         kmemLock.acquire();
+        scope(exit) kmemLock.release();
         page.next = head;
         head = page;
-        kmemLock.release();
     }
 
 private:

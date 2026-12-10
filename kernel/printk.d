@@ -70,8 +70,9 @@ void printk(string fmt, Args...)(Args args)
     static assert(countArgs(segs) == Args.length,
         "printf: argument count mismatch: \"" ~ fmt ~ "\"");
 
-    if (!panicking)
-        prLock.acquire();
+    const locking = !panicking;
+    if (locking) prLock.acquire();
+    scope(exit) if(locking) prLock.release();
 
     static foreach (seg; segs)
     {
@@ -80,9 +81,6 @@ void printk(string fmt, Args...)(Args args)
         else
             putArg!(seg.kind, fmt)(args[seg.arg]);
     }
-
-    if (!panicking)
-        prLock.release();
 }
 
 noreturn panic(string s)()
