@@ -6,6 +6,7 @@ import ldc.llvmasm : __asm;
 
 import kernel.console;
 import kernel.kalloc;
+import kernel.plic;
 import kernel.printk;
 import kernel.proc;
 import kernel.riscv;
@@ -27,6 +28,9 @@ extern(C) void kmain()
         kernel.vm.initHart();   // turn on paging
         kernel.proc.init();     // process table
         kernel.trap.initHart(); // install kernel trap vector
+        kernel.plic.init();     // set up interrupt controller
+        kernel.plic.initHart(); // ask PLIC for device interrupts
+
         started.atomicStore!(MemoryOrder.rel)(true);
     }
     else

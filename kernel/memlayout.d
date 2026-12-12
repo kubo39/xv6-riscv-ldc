@@ -22,6 +22,7 @@ import kernel.riscv;
 
 // qemu puts UART registers here in physical memory.
 enum ulong UART0 = 0x10000000L;
+enum ulong UART0_IRQ = 10;
 
 // virtio mmio interface
 enum ulong VIRTIO0 = 0x10001000;
@@ -29,6 +30,18 @@ enum ulong VIRTIO0_IRQ = 1;
 
 // qemu puts platform-level interrupt controller (PLIC) here.
 enum ulong PLIC = 0x0c000000L;
+
+pragma(inline, true)
+ulong PLIC_SENABLE(ulong hart)
+{
+    return PLIC + 0x2080 + hart * 0x100;
+}
+
+pragma(inline, true)
+ulong PLIC_SPRIORITY(ulong hart)
+{
+    return PLIC + 0x201000 + hart * 0x2000;
+}
 
 // the kernel expects there to be RAM
 // for use by the kernel and user pages
