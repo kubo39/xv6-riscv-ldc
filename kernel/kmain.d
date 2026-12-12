@@ -37,6 +37,9 @@ extern(C) void kmain()
     {
         while (!started.atomicLoad!(MemoryOrder.acq)) {}
         kernel.printk.printk!"hart %d starting\n"(readTp());
+        kernel.vm.initHart();   // turn on paging
+        kernel.trap.initHart(); // install kernel trap vector
+        kernel.plic.initHart(); // ask PLIC for device interrupts
     }
     while (true)
     {
