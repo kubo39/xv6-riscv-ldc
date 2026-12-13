@@ -1,5 +1,5 @@
 OUTPUT_ARCH( "riscv" )
-ENTRY( _entry )
+ENTRY( entry )
 
 SECTIONS
 {
@@ -10,7 +10,7 @@ SECTIONS
   . = 0x80000000;
 
   .text : {
-    kernel/entry.o(_entry)
+    KEEP(*(_entry));
     . = ALIGN(16);
     KEEP(*(.text.kernelvec));
     *(.text .text.*)

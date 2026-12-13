@@ -20,13 +20,13 @@ DFLAGS += -transition=tls
 
 LDFLAGS = --discard-locals
 
-OBJS = $(patsubst %.d,%.o,$(wildcard $K/*.d))
+SRCS = $(wildcard $K/*.d)
 
-$K/kernel: $(OBJS) $K/kernel.ld
-	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $@ $(OBJS)
+$K/kernel: $K/kernel.o $K/kernel.ld
+	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $@ $K/kernel.o
 
-$K/%.o: $K/%.d
-	$(DC) $(DFLAGS) -c -of=$@ $<
+$K/kernel.o: $(SRCS)
+	$(DC) $(DFLAGS) -c -singleobj -of=$@ $(SRCS)
 
 ifndef CPUS
 CPUS := 3
