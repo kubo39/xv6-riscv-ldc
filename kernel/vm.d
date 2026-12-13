@@ -3,8 +3,10 @@ module kernel.vm;
 import kernel.kalloc;
 import kernel.memlayout;
 import kernel.printk;
+import kernel.proc : procMapstacks;
 import kernel.riscv;
 import kernel.string;
+import kernel.trampoline;
 import kernel.types;
 
 //
@@ -99,6 +101,13 @@ void init()
         PTE_R | PTE_W
     );
 
+    // map the trampoline for trap entry/exit to
+    // the highest virtual address in the kernel.
+    kvmmap(kpgtbl, VAddr(TRAMPOLINE), PAddr(cast(ulong) &trampoline), PGSIZE, PTE_R | PTE_X);
+
+    // allocate and map a kernel stack for each process.
+    procMapstacks(kpgtbl);
+
     kernelPageTable = kpgtbl;
 }
 
@@ -155,4 +164,71 @@ bool mapPages(PageTable* kpgtbl, VAddr va, ulong size, PAddr pa, int perm)
         pa += PGSIZE;
     }
     return true;
+}
+
+// create an empty user page table.
+// returns 0 if out of memory.
+PageTable* uvmCreate()
+{
+    auto pagetable = cast(PageTable*) pageAllocator.alloc();
+    if (pagetable is null)
+        return null;
+    memset(pagetable, 0, PGSIZE);
+    return pagetable;
+}
+
+// Remove npages of mappings starting from va. va must be
+// page-aligned. It's OK if the mappings don't exist.
+// Optionally free the physical memory.
+void uvmUnmap(PageTable* pagetable, VAddr va, ulong npages, bool doFree)
+{
+    if ((va % PGSIZE) != 0)
+        panic!"uvmunmap: not aligned";
+
+    for (VAddr a = va; a < va + npages * PGSIZE; a += PGSIZE)
+    {
+        PageTableEntry* pte = pagetable.walk(a, false); // leaf page table entry allocated?
+        if (pte is null)
+            continue;
+        if (!pte.valid) // has physical page been allocated?
+            continue;
+        if (doFree)
+        {
+            auto pa = PTE2PA(pte.raw);
+            pageAllocator.free(cast(void*) cast(ulong) pa);
+        }
+        *pte = PageTableEntry.init;
+    }
+}
+
+// Recursively free page-table pages.
+// All leaf mappings must already have been removed.
+void freeWalk(PageTable* pagetable)
+{
+    // there are 2^9 = 512 PTEs in a page table.
+    for (int i = 0; i < 512; i++)
+    {
+        PageTableEntry pte = pagetable.entries[i];
+        if (pte.valid && (pte.raw & (PTE_R | PTE_W | PTE_X)) == 0)
+        {
+            // this PTE points to a lower-level page table.
+            auto child = PTE2PA(pte.raw);
+            freeWalk(cast(PageTable*) cast(ulong) child);
+            pagetable.entries[i] = PageTableEntry.init;
+        }
+        else if (pte.valid)
+        {
+            panic!"freewalk: leaf";
+        }
+    }
+    pageAllocator.free(pagetable);
+}
+
+// Free user memory pages,
+// then free page-table pages.
+void uvmFree(PageTable* pagetable, ulong sz)
+{
+    if (sz > 0)
+        uvmUnmap(pagetable, VAddr(0), PGROUNDUP(sz) / PGSIZE, true);
+    freeWalk(pagetable);
 }

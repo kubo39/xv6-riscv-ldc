@@ -59,3 +59,14 @@ ulong KSTACK(ulong p)
 {
     return TRAMPOLINE - (p + 1) * 2 * PGSIZE;
 }
+
+// User memory layout.
+// Address zero first:
+//   text
+//   original data and bss
+//   fixed-size stack
+//   expandable heap
+//   ...
+//   TRAPFRAME (p->trapframe, used by the trampoline)
+//   TRAMPOLINE (the same page as in the kernel)
+enum ulong TRAPFRAME = TRAMPOLINE - PGSIZE;

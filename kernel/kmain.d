@@ -30,6 +30,7 @@ extern(C) void kmain()
         kernel.trap.initHart(); // install kernel trap vector
         kernel.plic.init();     // set up interrupt controller
         kernel.plic.initHart(); // ask PLIC for device interrupts
+        kernel.proc.userInit(); // first user process
 
         started.atomicStore!(MemoryOrder.rel)(true);
     }
