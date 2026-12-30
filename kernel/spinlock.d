@@ -1,6 +1,6 @@
 module kernel.spinlock;
 
-import core.atomic : atomicStore, MemoryOrder;
+import core.atomic : atomicLoad, atomicStore, MemoryOrder;
 import ldc.intrinsics : llvm_atomic_rmw_xchg, AtomicOrdering;
 
 import kernel.printk : panic;
@@ -71,7 +71,7 @@ private:
 
     bool holding()
     {
-        return locked == 1 && hartid == readTp();
+        return locked.atomicLoad!(MemoryOrder.raw) == 1 && hartid == readTp();
     }
 
     shared uint locked; // Is the lock held?

@@ -17,6 +17,8 @@ DFLAGS += --checkaction=halt
 DFLAGS += --relocation-model=static
 DFLAGS += -betterC
 DFLAGS += -transition=tls
+DFLAGS += -preview=nosharedaccess
+DFLAGS += -preview=dip1000
 
 LDFLAGS = --discard-locals
 
